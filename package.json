@@ -1,0 +1,29 @@
+{
+  "name": "api-minimarket-luis-g01",
+  "version": "1.0.0",
+  "description": "API REST - Sistema de Gestión del Minimarket Luis S.A.C. (Grupo 01)",
+  "type": "module",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "node --watch src/app.js"
+  },
+  "keywords": [
+    "express",
+    "mysql2",
+    "jwt",
+    "swagger",
+    "minimarket"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.24.6",
+    "swagger-ui-express": "^5.0.1",
+    "yaml": "^2.9.1"
+  }
+}

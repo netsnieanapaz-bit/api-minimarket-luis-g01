@@ -1,0 +1,1146 @@
+openapi: 3.0.3
+info:
+  title: API REST - Minimarket Luis S.A.C.
+  version: 1.0.0
+  description: >-
+    Documentación OpenAPI 3.0.3 del Sistema de Gestión del Minimarket Luis S.A.C.
+    (Grupo 01). Incluye autenticación JWT por roles (ADMIN y OPERADOR) y CRUD
+    completo con eliminación lógica para Categorías, Productos y Ventas.
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Servidor local de desarrollo
+tags:
+  - name: Autenticación
+    description: Inicio de sesión y emisión de tokens JWT
+  - name: Categorías
+    description: Gestión de categorías de productos del minimarket
+  - name: Productos
+    description: Gestión del catálogo e inventario de productos
+  - name: Ventas
+    description: Registro y consulta de ventas y boletas
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      description: Identificador numérico del recurso
+      schema:
+        type: integer
+        minimum: 1
+        example: 1
+    BuscarParam:
+      name: buscar
+      in: query
+      required: false
+      description: Término de búsqueda parcial (LIKE)
+      schema:
+        type: string
+        example: Gloria
+    PaginaParam:
+      name: pagina
+      in: query
+      required: false
+      description: Número de página (desde 1)
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    LimiteParam:
+      name: limite
+      in: query
+      required: false
+      description: Cantidad de registros por página (máximo 50)
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 10
+
+  schemas:
+    Login:
+      type: object
+      required:
+        - usuario
+        - password
+      properties:
+        usuario:
+          type: string
+          example: admin
+        password:
+          type: string
+          format: password
+          example: Admin2026!
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        usuario:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+            usuario:
+              type: string
+              example: admin
+            nombre:
+              type: string
+              example: Luis Alberto Mendoza Quispe
+            rol:
+              type: string
+              enum:
+                - ADMIN
+                - OPERADOR
+              example: ADMIN
+
+    Categoria:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        codigo:
+          type: string
+          maxLength: 30
+          example: CAT-001
+        nombre:
+          type: string
+          maxLength: 100
+          example: Abarrotes
+        descripcion:
+          type: string
+          nullable: true
+          maxLength: 255
+          example: Arroz, azúcar, fideos, aceites y menestras de consumo diario
+        pasillo:
+          type: string
+          maxLength: 50
+          example: Pasillo 1
+        tipo_almacenamiento:
+          type: string
+          maxLength: 50
+          example: Ambiente
+        activo:
+          type: integer
+          enum:
+            - 0
+            - 1
+          example: 1
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CategoriaInput:
+      type: object
+      required:
+        - codigo
+        - nombre
+        - pasillo
+        - tipo_almacenamiento
+      properties:
+        codigo:
+          type: string
+          maxLength: 30
+          example: CAT-011
+        nombre:
+          type: string
+          maxLength: 100
+          example: Frutas y Verduras
+        descripcion:
+          type: string
+          nullable: true
+          maxLength: 255
+          example: Productos frescos de temporada
+        pasillo:
+          type: string
+          maxLength: 50
+          example: Pasillo 7
+        tipo_almacenamiento:
+          type: string
+          maxLength: 50
+          example: Refrigerado
+
+    CategoriaParcial:
+      type: object
+      minProperties: 1
+      properties:
+        codigo:
+          type: string
+          maxLength: 30
+          example: CAT-011
+        nombre:
+          type: string
+          maxLength: 100
+          example: Frutas y Verduras Frescas
+        descripcion:
+          type: string
+          nullable: true
+          maxLength: 255
+        pasillo:
+          type: string
+          maxLength: 50
+          example: Pasillo 7
+        tipo_almacenamiento:
+          type: string
+          maxLength: 50
+          example: Refrigerado
+
+    Producto:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        codigo_barras:
+          type: string
+          maxLength: 50
+          example: "7750243001014"
+        nombre:
+          type: string
+          maxLength: 150
+          example: Arroz Superior Bolsa 1 kg
+        marca:
+          type: string
+          maxLength: 100
+          example: Costeño
+        precio:
+          type: number
+          format: double
+          example: 4.8
+        stock:
+          type: integer
+          example: 85
+        categoria_id:
+          type: integer
+          example: 1
+        categoria_nombre:
+          type: string
+          example: Abarrotes
+        activo:
+          type: integer
+          enum:
+            - 0
+            - 1
+          example: 1
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    ProductoInput:
+      type: object
+      required:
+        - codigo_barras
+        - nombre
+        - marca
+        - precio
+        - stock
+        - categoria_id
+      properties:
+        codigo_barras:
+          type: string
+          maxLength: 50
+          example: "7750243009999"
+        nombre:
+          type: string
+          maxLength: 150
+          example: Azúcar Rubia Bolsa 1 kg
+        marca:
+          type: string
+          maxLength: 100
+          example: Cartavio
+        precio:
+          type: number
+          minimum: 0
+          maximum: 99999999.99
+          example: 4.5
+        stock:
+          type: integer
+          minimum: 0
+          example: 60
+        categoria_id:
+          type: integer
+          minimum: 1
+          example: 1
+
+    ProductoParcial:
+      type: object
+      minProperties: 1
+      properties:
+        codigo_barras:
+          type: string
+          maxLength: 50
+        nombre:
+          type: string
+          maxLength: 150
+        marca:
+          type: string
+          maxLength: 100
+        precio:
+          type: number
+          minimum: 0
+          maximum: 99999999.99
+          example: 4.9
+        stock:
+          type: integer
+          minimum: 0
+          example: 50
+        categoria_id:
+          type: integer
+          minimum: 1
+
+    Venta:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        numero_boleta:
+          type: string
+          maxLength: 30
+          example: B001-000001
+        producto_id:
+          type: integer
+          example: 1
+        producto_nombre:
+          type: string
+          example: Arroz Superior Bolsa 1 kg
+        usuario_id:
+          type: integer
+          example: 2
+        usuario:
+          type: string
+          example: operador
+        usuario_nombre:
+          type: string
+          example: Carla Sofía Rojas Paredes
+        cantidad:
+          type: integer
+          example: 2
+        precio_unitario:
+          type: number
+          format: double
+          example: 4.8
+        total:
+          type: number
+          format: double
+          example: 9.6
+        metodo_pago:
+          type: string
+          enum:
+            - EFECTIVO
+            - YAPE
+            - PLIN
+            - TARJETA
+          example: EFECTIVO
+        estado:
+          type: string
+          enum:
+            - PAGADA
+            - PENDIENTE
+            - ANULADA
+          example: PAGADA
+        activo:
+          type: integer
+          enum:
+            - 0
+            - 1
+          example: 1
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    VentaInput:
+      type: object
+      required:
+        - numero_boleta
+        - producto_id
+        - usuario_id
+        - cantidad
+        - precio_unitario
+        - total
+        - metodo_pago
+        - estado
+      properties:
+        numero_boleta:
+          type: string
+          maxLength: 30
+          example: B001-000011
+        producto_id:
+          type: integer
+          minimum: 1
+          example: 2
+        usuario_id:
+          type: integer
+          minimum: 1
+          example: 2
+        cantidad:
+          type: integer
+          minimum: 1
+          example: 3
+        precio_unitario:
+          type: number
+          minimum: 0
+          maximum: 99999999.99
+          example: 4.2
+        total:
+          type: number
+          minimum: 0
+          maximum: 99999999.99
+          example: 12.6
+        metodo_pago:
+          type: string
+          enum:
+            - EFECTIVO
+            - YAPE
+            - PLIN
+            - TARJETA
+          example: YAPE
+        estado:
+          type: string
+          enum:
+            - PAGADA
+            - PENDIENTE
+            - ANULADA
+          example: PAGADA
+
+    VentaParcial:
+      type: object
+      minProperties: 1
+      properties:
+        numero_boleta:
+          type: string
+          maxLength: 30
+        producto_id:
+          type: integer
+          minimum: 1
+        usuario_id:
+          type: integer
+          minimum: 1
+        cantidad:
+          type: integer
+          minimum: 1
+        precio_unitario:
+          type: number
+          minimum: 0
+          maximum: 99999999.99
+        total:
+          type: number
+          minimum: 0
+          maximum: 99999999.99
+        metodo_pago:
+          type: string
+          enum:
+            - EFECTIVO
+            - YAPE
+            - PLIN
+            - TARJETA
+        estado:
+          type: string
+          enum:
+            - PAGADA
+            - PENDIENTE
+            - ANULADA
+          example: PAGADA
+
+    ResumenItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nombre:
+          type: string
+          example: Abarrotes
+
+    ResumenVentaItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        numero_boleta:
+          type: string
+          example: B001-000001
+
+    ListaPaginada:
+      type: object
+      properties:
+        pagina:
+          type: integer
+          example: 1
+        limite:
+          type: integer
+          example: 10
+        total:
+          type: integer
+          example: 10
+        totalPaginas:
+          type: integer
+          example: 1
+        datos:
+          type: array
+          items:
+            type: object
+
+    MensajeRespuesta:
+      type: object
+      properties:
+        mensaje:
+          type: string
+          example: Registro eliminado correctamente
+
+    Error:
+      type: object
+      properties:
+        mensaje:
+          type: string
+          example: Datos inválidos
+        error:
+          type: string
+          example: Datos inválidos
+        errores:
+          type: array
+          items:
+            type: string
+          example:
+            - El campo 'nombre' es obligatorio y debe ser texto
+
+  responses:
+    BadRequest:
+      description: Solicitud inválida o errores de validación
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: Token ausente, inválido o expirado
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Forbidden:
+      description: El rol del usuario no tiene permisos para esta operación
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Recurso no encontrado o inactivo
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Conflict:
+      description: Conflicto por clave única duplicada (ER_DUP_ENTRY)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+paths:
+  /auth/login:
+    post:
+      tags:
+        - Autenticación
+      summary: Iniciar sesión y obtener token JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Login"
+      responses:
+        "200":
+          description: Autenticación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /categorias:
+    get:
+      tags:
+        - Categorías
+      summary: Listar categorías activas con búsqueda y paginación
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/BuscarParam"
+        - $ref: "#/components/parameters/PaginaParam"
+        - $ref: "#/components/parameters/LimiteParam"
+      responses:
+        "200":
+          description: Lista paginada de categorías
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ListaPaginada"
+                  - type: object
+                    properties:
+                      datos:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Categoria"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags:
+        - Categorías
+      summary: Crear una nueva categoría (solo ADMIN)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoriaInput"
+      responses:
+        "201":
+          description: Categoría creada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Categoria"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+
+  /categorias/resumen:
+    get:
+      tags:
+        - Categorías
+      summary: Obtener resumen de categorías activas sin paginar
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Arreglo resumido de categorías
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ResumenItem"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /categorias/{id}:
+    get:
+      tags:
+        - Categorías
+      summary: Obtener una categoría activa por ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Categoría encontrada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Categoria"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags:
+        - Categorías
+      summary: Actualizar completamente una categoría (solo ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoriaInput"
+      responses:
+        "200":
+          description: Categoría actualizada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Categoria"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    patch:
+      tags:
+        - Categorías
+      summary: Actualizar parcialmente una categoría (ADMIN y OPERADOR)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoriaParcial"
+      responses:
+        "200":
+          description: Categoría actualizada parcialmente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Categoria"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      tags:
+        - Categorías
+      summary: Eliminar lógicamente una categoría (solo ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Categoría eliminada lógicamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MensajeRespuesta"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /productos:
+    get:
+      tags:
+        - Productos
+      summary: Listar productos activos con búsqueda, paginación y categoría
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/BuscarParam"
+        - $ref: "#/components/parameters/PaginaParam"
+        - $ref: "#/components/parameters/LimiteParam"
+      responses:
+        "200":
+          description: Lista paginada de productos
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ListaPaginada"
+                  - type: object
+                    properties:
+                      datos:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Producto"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags:
+        - Productos
+      summary: Crear un nuevo producto (solo ADMIN)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductoInput"
+      responses:
+        "201":
+          description: Producto creado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Producto"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+
+  /productos/resumen:
+    get:
+      tags:
+        - Productos
+      summary: Obtener resumen de productos activos sin paginar
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Arreglo resumido de productos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ResumenItem"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /productos/{id}:
+    get:
+      tags:
+        - Productos
+      summary: Obtener un producto activo por ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Producto encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Producto"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags:
+        - Productos
+      summary: Actualizar completamente un producto (solo ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductoInput"
+      responses:
+        "200":
+          description: Producto actualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Producto"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    patch:
+      tags:
+        - Productos
+      summary: Actualizar parcialmente un producto (ADMIN y OPERADOR)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductoParcial"
+      responses:
+        "200":
+          description: Producto actualizado parcialmente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Producto"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      tags:
+        - Productos
+      summary: Eliminar lógicamente un producto (solo ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Producto eliminado lógicamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MensajeRespuesta"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /ventas:
+    get:
+      tags:
+        - Ventas
+      summary: Listar ventas activas con búsqueda, paginación, producto y usuario
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/BuscarParam"
+        - $ref: "#/components/parameters/PaginaParam"
+        - $ref: "#/components/parameters/LimiteParam"
+      responses:
+        "200":
+          description: Lista paginada de ventas
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ListaPaginada"
+                  - type: object
+                    properties:
+                      datos:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Venta"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags:
+        - Ventas
+      summary: Registrar una nueva venta (solo ADMIN)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VentaInput"
+      responses:
+        "201":
+          description: Venta creada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Venta"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+
+  /ventas/resumen:
+    get:
+      tags:
+        - Ventas
+      summary: Obtener resumen de ventas activas sin paginar
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Arreglo resumido de ventas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ResumenVentaItem"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /ventas/{id}:
+    get:
+      tags:
+        - Ventas
+      summary: Obtener una venta activa por ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Venta encontrada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Venta"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags:
+        - Ventas
+      summary: Actualizar completamente una venta (solo ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VentaInput"
+      responses:
+        "200":
+          description: Venta actualizada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Venta"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    patch:
+      tags:
+        - Ventas
+      summary: Actualizar parcialmente una venta (ADMIN y OPERADOR)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VentaParcial"
+      responses:
+        "200":
+          description: Venta actualizada parcialmente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Venta"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      tags:
+        - Ventas
+      summary: Eliminar lógicamente una venta (solo ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Venta eliminada lógicamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MensajeRespuesta"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"

@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Minimarket Luis S.A.C. — Panel de Pruebas API REST</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+  <body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+      <div class="container">
+        <span class="navbar-brand fw-semibold">
+          Minimarket Luis S.A.C. <small class="opacity-75 fw-normal">API v1 (g01)</small>
+        </span>
+        <div class="d-flex align-items-center gap-2">
+          <a
+            href="./api-docs/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-outline-light btn-sm"
+          >
+            Swagger UI
+          </a>
+          <div id="barraSesion" class="d-none d-flex align-items-center gap-2">
+            <span id="infoUsuario" class="badge text-bg-light px-3 py-2"></span>
+            <button id="btnCerrarSesion" type="button" class="btn btn-warning btn-sm fw-semibold">
+              Cerrar sesión
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-4">
+      <!-- Panel de mensajes HTTP -->
+      <div id="panelMensaje" class="alert d-none shadow-sm" role="alert">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <strong id="mensajeCodigo"></strong>
+            <span id="mensajeTexto"></span>
+            <ul id="mensajeListaErrores" class="mb-0 mt-1 ps-3 d-none"></ul>
+          </div>
+          <button
+            id="btnCerrarMensaje"
+            type="button"
+            class="btn-close"
+            aria-label="Cerrar"
+          ></button>
+        </div>
+      </div>
+
+      <!-- Sección de Login -->
+      <section id="seccionLogin" class="row justify-content-center mt-4">
+        <div class="col-md-5 col-lg-4">
+          <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+              <h1 class="h5 fw-bold mb-1">Iniciar sesión</h1>
+              <p class="text-muted small mb-3">
+                Autentícate contra <code>POST /api/v1/auth/login</code>
+              </p>
+              <form id="formLogin" novalidate>
+                <div class="mb-3">
+                  <label for="loginUsuario" class="form-label">Usuario</label>
+                  <input
+                    type="text"
+                    id="loginUsuario"
+                    class="form-control"
+                    placeholder="admin u operador"
+                    autocomplete="username"
+                    required
+                  />
+                </div>
+                <div class="mb-3">
+                  <label for="loginPassword" class="form-label">Contraseña</label>
+                  <input
+                    type="password"
+                    id="loginPassword"
+                    class="form-control"
+                    placeholder="••••••••"
+                    autocomplete="current-password"
+                    required
+                  />
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Ingresar</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección Principal (Panel autenticado) -->
+      <section id="seccionApp" class="d-none">
+        <ul class="nav nav-tabs mb-3" id="tabsRecursos" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link active"
+              id="tab-categorias"
+              data-bs-toggle="tab"
+              data-bs-target="#pane-categorias"
+              type="button"
+              role="tab"
+            >
+              Categorías
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link"
+              id="tab-productos"
+              data-bs-toggle="tab"
+              data-bs-target="#pane-productos"
+              type="button"
+              role="tab"
+            >
+              Productos
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link"
+              id="tab-ventas"
+              data-bs-toggle="tab"
+              data-bs-target="#pane-ventas"
+              type="button"
+              role="tab"
+            >
+              Ventas
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- ==================== PESTAÑA CATEGORÍAS ==================== -->
+          <div class="tab-pane fade show active" id="pane-categorias" role="tabpanel">
+            <div class="row g-3">
+              <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                  <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                      <h2 class="h6 fw-bold mb-0">Listado de Categorías</h2>
+                      <form id="formBuscarCategorias" class="d-flex gap-2">
+                        <input
+                          type="search"
+                          id="buscarCategorias"
+                          class="form-control form-control-sm"
+                          placeholder="Buscar código, nombre, pasillo..."
+                        />
+                        <button type="submit" class="btn btn-primary btn-sm">Buscar</button>
+                        <button
+                          type="button"
+                          id="limpiarBuscarCategorias"
+                          class="btn btn-outline-secondary btn-sm"
+                        >
+                          Limpiar
+                        </button>
+                      </form>
+                    </div>
+
+                    <div class="table-responsive">
+                      <table class="table table-sm table-hover align-middle mb-2">
+                        <thead class="table-light">
+                          <tr>
+                            <th>ID</th>
+                            <th>Código</th>
+                            <th>Nombre</th>
+                            <th>Pasillo</th>
+                            <th>Almacenamiento</th>
+                            <th class="text-end">Acciones</th>
+                          </tr>
+                        </thead>
+                        <tbody id="tbodyCategorias"></tbody>
+                      </table>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                      <small id="pagInfoCategorias" class="text-muted"></small>
+                      <div class="btn-group btn-group-sm">
+                        <button id="prevCategorias" class="btn btn-outline-primary" type="button">
+                          Anterior
+                        </button>
+                        <button id="nextCategorias" class="btn btn-outline-primary" type="button">
+                          Siguiente
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-4 d-flex flex-column gap-3">
+                <!-- PATCH rápido Categorías (ADMIN y OPERADOR) -->
+                <div class="card shadow-sm border-0">
+                  <div class="card-header bg-white fw-semibold small">
+                    Edición rápida (PATCH — ADMIN / OPERADOR)
+                  </div>
+                  <div class="card-body">
+                    <form id="formPatchCategoria">
+                      <div class="mb-2">
+                        <label for="patchCatId" class="form-label form-label-sm">
+                          Categoría (<code>/categorias/resumen</code>)
+                        </label>
+                        <select id="patchCatId" class="form-select form-select-sm" required></select>
+                      </div>
+                      <div class="mb-2">
+                        <label for="patchCatPasillo" class="form-label form-label-sm">
+                          Nuevo pasillo
+                        </label>
+                        <input
+                          type="text"
+                          id="patchCatPasillo"
+                          class="form-control form-control-sm"
+                          maxlength="50"
+                          placeholder="Ej. Pasillo 3"
+                          required
+                        />
+                      </div>
+                      <button type="submit" class="btn btn-outline-primary btn-sm w-100">
+                        Actualizar pasillo (PATCH)
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+                <!-- POST / PUT Categorías (solo ADMIN) -->
+                <div class="card shadow-sm border-0 solo-admin">
+                  <div class="card-header bg-white fw-semibold small d-flex justify-content-between">
+                    <span id="tituloFormCategoria">Crear Categoría (POST)</span>
+                    <button
+                      id="btnCancelarEditCategoria"
+                      type="button"
+                      class="btn btn-link btn-sm p-0 d-none"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                  <div class="card-body">
+                    <form id="formCategoria">
+                      <input type="hidden" id="catId" />
+                      <div class="mb-2">
+                        <label for="catCodigo" class="form-label form-label-sm">Código *</label>
+                        <input
+                          type="text"
+                          id="catCodigo"
+                          class="form-control form-control-sm"
+                          maxlength="30"
+                          required
+                        />
+                      </div>
+                      <div class="mb-2">
+                        <label for="catNombre" class="form-label form-label-sm">Nombre *</label>
+                        <input
+                          type="text"
+                          id="catNombre"
+                          class="form-control form-control-sm"
+                          maxlength="100"
+                          required
+                        />
+                      </div>
+                      <div class="mb-2">
+                        <label for="catDescripcion" class="form-label form-label-sm">Descripción</label>
+                        <input
+                          type="text"
+                          id="catDescripcion"
+                          class="form-control form-control-sm"
+                          maxlength="255"
+                        />
+                      </div>
+                      <div class="mb-2">
+                        <label for="catPasillo" class="form-label form-label-sm">Pasillo *</label>
+                        <input
+                          type="text"
+                          id="catPasillo"
+                          class="form-control form-control-sm"
+                          maxlength="50"
+                          required
+                        />
+                      </div>
+                      <div class="mb-3">
+                        <label for="catAlmacenamiento" class="form-label form-label-sm">
+                          Tipo almacenamiento *
+                        </label>
+                        <input
+                          type="text"
+                          id="catAlmacenamiento"
+                          class="form-control form-control-sm"
+                          maxlength="50"
+                          placeholder="Ambiente, Refrigerado, Seco..."
+                          required
+                        />
+                      </div>
+                      <button type="submit" id="btnGuardarCategoria" class="btn btn-primary btn-sm w-100">
+                        Guardar categoría
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== PESTAÑA PRODUCTOS ==================== -->
+          <div class="tab-pane fade" id="pane-productos" role="tabpanel">
+            <div class="row g-3">
+              <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                  <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                      <h2 class="h6 fw-bold mb-0">Listado de Productos</h2>
+                      <form id="formBuscarProductos" class="d-flex gap-2">
+                        <input
+                          type="search"
+                          id="buscarProductos"
+                          class="form-control form-control-sm"
+                          placeholder="Buscar nombre, marca, código..."
+                        />
+                        <button type="submit" class="btn btn-primary btn-sm">Buscar</button>
+                        <button
+                          type="button"
+                          id="limpiarBuscarProductos"
+                          class="btn btn-outline-secondary btn-sm"
+                        >
+                          Limpiar
+                        </button>
+                      </form>
+                    </div>
+
+                    <div class="table-responsive">
+                      <table class="table table-sm table-hover align-middle mb-2">
+                        <thead class="table-light">
+                          <tr>
+                            <th>ID</th>
+                            <th>Código</th>
+                            <th>Nombre</th>
+                            <th>Marca</th>
+                            <th>Categoría</th>
+                            <th class="text-end">Precio</th>
+                            <th class="text-end">Stock</th>
+                            <th class="text-end">Acciones</th>
+                          </tr>
+                        </thead>
+                        <tbody id="tbodyProductos"></tbody>
+                      </table>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                      <small id="pagInfoProductos" class="text-muted"></small>
+                      <div class="btn-group btn-group-sm">
+                        <button id="prevProductos" class="btn btn-outline-primary" type="button">
+                          Anterior
+                        </button>
+                        <button id="nextProductos" class="btn btn-outline-primary" type="button">
+                          Siguiente
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-4 d-flex flex-column gap-3">
+                <!-- PATCH rápido Productos -->
+                <div class="card shadow-sm border-0">
+                  <div class="card-header bg-white fw-semibold small">
+                    Edición rápida (PATCH — ADMIN / OPERADOR)
+                  </div>
+                  <div class="card-body">
+                    <form id="formPatchProducto">
+                      <div class="mb-2">
+                        <label for="patchProdId" class="form-label form-label-sm">
+                          Producto (<code>/productos/resumen</code>)
+                        </label>
+                        <select id="patchProdId" class="form-select form-select-sm" required></select>
+                      </div>
+                      <div class="mb-2">
+                        <label for="patchProdStock" class="form-label form-label-sm">
+                          Nuevo stock
+                        </label>
+                        <input
+                          type="number"
+                          id="patchProdStock"
+                          class="form-control form-control-sm"
+                          min="0"
+                          step="1"
+                          required
+                        />
+                      </div>
+                      <button type="submit" class="btn btn-outline-primary btn-sm w-100">
+                        Actualizar stock (PATCH)
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+                <!-- POST / PUT Productos (solo ADMIN) -->
+                <div class="card shadow-sm border-0 solo-admin">
+                  <div class="card-header bg-white fw-semibold small d-flex justify-content-between">
+                    <span id="tituloFormProducto">Crear Producto (POST)</span>
+                    <button
+                      id="btnCancelarEditProducto"
+                      type="button"
+                      class="btn btn-link btn-sm p-0 d-none"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                  <div class="card-body">
+                    <form id="formProducto">
+                      <input type="hidden" id="prodId" />
+                      <div class="mb-2">
+                        <label for="prodCodigo" class="form-label form-label-sm">
+                          Código de barras *
+                        </label>
+                        <input
+                          type="text"
+                          id="prodCodigo"
+                          class="form-control form-control-sm"
+                          maxlength="50"
+                          required
+                        />
+                      </div>
+                      <div class="mb-2">
+                        <label for="prodNombre" class="form-label form-label-sm">Nombre *</label>
+                        <input
+                          type="text"
+                          id="prodNombre"
+                          class="form-control form-control-sm"
+                          maxlength="150"
+                          required
+                        />
+                      </div>
+                      <div class="mb-2">
+                        <label for="prodMarca" class="form-label form-label-sm">Marca *</label>
+                        <input
+                          type="text"
+                          id="prodMarca"
+                          class="form-control form-control-sm"
+                          maxlength="100"
+                          required
+                        />
+                      </div>
+                      <div class="row g-2 mb-2">
+                        <div class="col-6">
+                          <label for="prodPrecio" class="form-label form-label-sm">Precio (S/) *</label>
+                          <input
+                            type="number"
+                            id="prodPrecio"
+                            class="form-control form-control-sm"
+                            min="0"
+                            step="0.01"
+                            required
+                          />
+                        </div>
+                        <div class="col-6">
+                          <label for="prodStock" class="form-label form-label-sm">Stock *</label>
+                          <input
+                            type="number"
+                            id="prodStock"
+                            class="form-control form-control-sm"
+                            min="0"
+                            step="1"
+                            required
+                          />
+                        </div>
+                      </div>
+                      <div class="mb-3">
+                        <label for="prodCategoriaId" class="form-label form-label-sm">
+                          Categoría * (<code>/categorias/resumen</code>)
+                        </label>
+                        <select id="prodCategoriaId" class="form-select form-select-sm" required></select>
+                      </div>
+                      <button type="submit" id="btnGuardarProducto" class="btn btn-primary btn-sm w-100">
+                        Guardar producto
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== PESTAÑA VENTAS ==================== -->
+          <div class="tab-pane fade" id="pane-ventas" role="tabpanel">
+            <div class="row g-3">
+              <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                  <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                      <h2 class="h6 fw-bold mb-0">Listado de Ventas</h2>
+                      <form id="formBuscarVentas" class="d-flex gap-2">
+                        <input
+                          type="search"
+                          id="buscarVentas"
+                          class="form-control form-control-sm"
+                          placeholder="Buscar boleta, producto, estado..."
+                        />
+                        <button type="submit" class="btn btn-primary btn-sm">Buscar</button>
+                        <button
+                          type="button"
+                          id="limpiarBuscarVentas"
+                          class="btn btn-outline-secondary btn-sm"
+                        >
+                          Limpiar
+                        </button>
+                      </form>
+                    </div>
+
+                    <div class="table-responsive">
+                      <table class="table table-sm table-hover align-middle mb-2">
+                        <thead class="table-light">
+                          <tr>
+                            <th>ID</th>
+                            <th>Boleta</th>
+                            <th>Producto</th>
+                            <th>Usuario</th>
+                            <th class="text-end">Cant.</th>
+                            <th class="text-end">Total</th>
+                            <th>Pago</th>
+                            <th>Estado</th>
+                            <th class="text-end">Acciones</th>
+                          </tr>
+                        </thead>
+                        <tbody id="tbodyVentas"></tbody>
+                      </table>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                      <small id="pagInfoVentas" class="text-muted"></small>
+                      <div class="btn-group btn-group-sm">
+                        <button id="prevVentas" class="btn btn-outline-primary" type="button">
+                          Anterior
+                        </button>
+                        <button id="nextVentas" class="btn btn-outline-primary" type="button">
+                          Siguiente
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-4 d-flex flex-column gap-3">
+                <!-- PATCH rápido Ventas -->
+                <div class="card shadow-sm border-0">
+                  <div class="card-header bg-white fw-semibold small">
+                    Edición rápida (PATCH — ADMIN / OPERADOR)
+                  </div>
+                  <div class="card-body">
+                    <form id="formPatchVenta">
+                      <div class="mb-2">
+                        <label for="patchVentaId" class="form-label form-label-sm">
+                          Boleta (<code>/ventas/resumen</code>)
+                        </label>
+                        <select id="patchVentaId" class="form-select form-select-sm" required></select>
+                      </div>
+                      <div class="mb-2">
+                        <label for="patchVentaEstado" class="form-label form-label-sm">
+                          Nuevo estado
+                        </label>
+                        <select id="patchVentaEstado" class="form-select form-select-sm" required>
+                          <option value="PAGADA">PAGADA</option>
+                          <option value="PENDIENTE">PENDIENTE</option>
+                          <option value="ANULADA">ANULADA</option>
+                        </select>
+                      </div>
+                      <button type="submit" class="btn btn-outline-primary btn-sm w-100">
+                        Actualizar estado (PATCH)
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+                <!-- POST / PUT Ventas (solo ADMIN) -->
+                <div class="card shadow-sm border-0 solo-admin">
+                  <div class="card-header bg-white fw-semibold small d-flex justify-content-between">
+                    <span id="tituloFormVenta">Registrar Venta (POST)</span>
+                    <button
+                      id="btnCancelarEditVenta"
+                      type="button"
+                      class="btn btn-link btn-sm p-0 d-none"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                  <div class="card-body">
+                    <form id="formVenta">
+                      <input type="hidden" id="ventaId" />
+                      <div class="mb-2">
+                        <label for="ventaBoleta" class="form-label form-label-sm">
+                          Número de boleta *
+                        </label>
+                        <input
+                          type="text"
+                          id="ventaBoleta"
+                          class="form-control form-control-sm"
+                          maxlength="30"
+                          placeholder="B001-000011"
+                          required
+                        />
+                      </div>
+                      <div class="mb-2">
+                        <label for="ventaProductoId" class="form-label form-label-sm">
+                          Producto * (<code>/productos/resumen</code>)
+                        </label>
+                        <select id="ventaProductoId" class="form-select form-select-sm" required></select>
+                      </div>
+                      <div class="mb-2">
+                        <label for="ventaUsuarioId" class="form-label form-label-sm">
+                          ID Usuario *
+                        </label>
+                        <input
+                          type="number"
+                          id="ventaUsuarioId"
+                          class="form-control form-control-sm"
+                          min="1"
+                          step="1"
+                          required
+                        />
+                      </div>
+                      <div class="row g-2 mb-2">
+                        <div class="col-4">
+                          <label for="ventaCantidad" class="form-label form-label-sm">Cant. *</label>
+                          <input
+                            type="number"
+                            id="ventaCantidad"
+                            class="form-control form-control-sm"
+                            min="1"
+                            step="1"
+                            value="1"
+                            required
+                          />
+                        </div>
+                        <div class="col-4">
+                          <label for="ventaPrecioUnitario" class="form-label form-label-sm">
+                            P. Unit. *
+                          </label>
+                          <input
+                            type="number"
+                            id="ventaPrecioUnitario"
+                            class="form-control form-control-sm"
+                            min="0"
+                            step="0.01"
+                            required
+                          />
+                        </div>
+                        <div class="col-4">
+                          <label for="ventaTotal" class="form-label form-label-sm">Total *</label>
+                          <input
+                            type="number"
+                            id="ventaTotal"
+                            class="form-control form-control-sm"
+                            min="0"
+                            step="0.01"
+                            required
+                          />
+                        </div>
+                      </div>
+                      <div class="row g-2 mb-3">
+                        <div class="col-6">
+                          <label for="ventaMetodoPago" class="form-label form-label-sm">
+                            Método pago *
+                          </label>
+                          <select id="ventaMetodoPago" class="form-select form-select-sm" required>
+                            <option value="EFECTIVO">EFECTIVO</option>
+                            <option value="YAPE">YAPE</option>
+                            <option value="PLIN">PLIN</option>
+                            <option value="TARJETA">TARJETA</option>
+                          </select>
+                        </div>
+                        <div class="col-6">
+                          <label for="ventaEstado" class="form-label form-label-sm">Estado *</label>
+                          <select id="ventaEstado" class="form-select form-select-sm" required>
+                            <option value="PAGADA">PAGADA</option>
+                            <option value="PENDIENTE">PENDIENTE</option>
+                            <option value="ANULADA">ANULADA</option>
+                          </select>
+                        </div>
+                      </div>
+                      <button type="submit" id="btnGuardarVenta" class="btn btn-primary btn-sm w-100">
+                        Guardar venta
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"
+    ></script>
+    <script src="./js/app.js"></script>
+  </body>
+</html>

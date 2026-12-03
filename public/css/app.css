@@ -1,0 +1,18 @@
+body {
+  min-height: 100vh;
+}
+
+.table td,
+.table th {
+  font-size: 0.875rem;
+}
+
+.form-label-sm {
+  font-size: 0.8rem;
+  margin-bottom: 0.2rem;
+  font-weight: 500;
+}
+
+.acciones-celda {
+  white-space: nowrap;
+}
